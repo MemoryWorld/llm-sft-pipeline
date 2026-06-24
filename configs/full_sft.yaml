@@ -1,0 +1,48 @@
+# Stage 1: Full-parameter SFT on 100k samples
+# Dataset: HuggingFaceH4/ultrachat_200k (~207k train samples, take 100k)
+# Model: Qwen/Qwen2.5-7B-Instruct (~14GB bf16 weights)
+# RTX 5090 32GB: bs=2, grad_accum=8 => effective bs=16
+
+model_name: "Qwen/Qwen2.5-7B-Instruct"
+dataset_name: "HuggingFaceH4/ultrachat_200k"
+dataset_split: "train_sft"
+max_samples: 100000
+output_dir: "checkpoints/full_sft"
+
+# Sequence
+max_seq_length: 2048
+
+# Training
+num_train_epochs: 1
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+dataloader_num_workers: 4
+
+# LR: 2e-5 + 5% warmup + cosine decay
+# => 剧烈下降 (warmup 结束后峰值 lr 快速消耗大量 loss)，然后 cosine 平滑收尾
+learning_rate: 2.0e-5
+warmup_ratio: 0.05
+lr_scheduler_type: "cosine"
+weight_decay: 0.01
+max_grad_norm: 1.0
+
+# Precision
+bf16: true
+gradient_checkpointing: true
+# gradient_checkpointing_kwargs:
+#   use_reentrant: false
+
+# Logging & saving
+logging_steps: 10
+save_steps: 500
+eval_steps: 500
+save_total_limit: 2
+load_best_model_at_end: false
+
+# Dataset eval split
+eval_dataset_split: "test_sft"
+eval_max_samples: 2000
+
+# wandb (set WANDB_PROJECT env var, or set to null to disable)
+report_to: "wandb"
+run_name: "full_sft_ultrachat_100k"

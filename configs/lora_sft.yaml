@@ -1,0 +1,55 @@
+# Stage 2: LoRA SFT on 20k samples
+# Load from full_sft checkpoint (or base model if skipping stage 1)
+# LoRA only trains ~0.5% of params => higher lr OK, faster iteration
+
+model_name: "checkpoints/full_sft"   # set to Qwen/Qwen2.5-7B-Instruct if skipping stage 1
+dataset_name: "HuggingFaceH4/ultrachat_200k"
+dataset_split: "train_sft"
+max_samples: 20000
+output_dir: "checkpoints/lora_sft"
+
+# Sequence
+max_seq_length: 2048
+
+# Training
+num_train_epochs: 3
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+dataloader_num_workers: 4
+
+# Higher lr for LoRA (only adapters trained)
+learning_rate: 5.0e-5
+warmup_ratio: 0.05
+lr_scheduler_type: "cosine"
+weight_decay: 0.0
+max_grad_norm: 1.0
+
+# Precision
+bf16: true
+gradient_checkpointing: true
+
+# LoRA
+lora_r: 64
+lora_alpha: 128
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+# Logging & saving
+logging_steps: 10
+save_steps: 200
+eval_steps: 200
+save_total_limit: 2
+load_best_model_at_end: false
+
+eval_dataset_split: "test_sft"
+eval_max_samples: 1000
+
+report_to: "wandb"
+run_name: "lora_sft_ultrachat_20k"

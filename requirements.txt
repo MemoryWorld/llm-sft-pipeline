@@ -1,0 +1,16 @@
+torch>=2.4.0
+transformers>=4.47.0
+trl>=0.12.0
+peft>=0.14.0
+datasets>=3.0.0
+accelerate>=1.0.0
+bitsandbytes>=0.44.0
+rouge-score>=0.1.2
+wandb>=0.19.0
+pyyaml>=6.0
+scipy>=1.13.0
+einops>=0.8.0
+sentencepiece>=0.2.0
+protobuf>=5.0.0
+# Optional: flash attention (requires CUDA toolkit, uncomment to install separately)
+# flash-attn

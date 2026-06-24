@@ -1,0 +1,40 @@
+# Stage 3: GRPO RL on hard samples (where LoRA SFT model still struggles)
+# Hard samples selected by find_hard.py based on per-sample loss
+# Reward: ROUGE-L between generated response and reference answer
+
+model_name: "checkpoints/lora_sft"   # merged LoRA checkpoint
+hard_samples_path: "data/hard_samples.jsonl"
+output_dir: "checkpoints/grpo"
+
+# Sequence
+max_seq_length: 1024
+max_new_tokens: 512
+
+# Training
+num_train_epochs: 1
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+
+# Very small lr for RL (policy already warm from SFT)
+learning_rate: 1.0e-6
+warmup_ratio: 0.1
+lr_scheduler_type: "cosine"
+max_grad_norm: 0.1
+
+# Precision
+bf16: true
+gradient_checkpointing: true
+
+# GRPO specifics
+num_generations: 4         # G completions per prompt for group relative advantage
+temperature: 0.8
+top_p: 0.95
+kl_coef: 0.1              # KL penalty to keep policy close to reference
+
+# Logging & saving
+logging_steps: 5
+save_steps: 100
+save_total_limit: 2
+
+report_to: "wandb"
+run_name: "grpo_hard_samples"
